@@ -10,9 +10,9 @@ and merged on its own.
       hours, "Book a table" and "View menu" buttons
 
 ## Phase 2 — Menu
-- [ ] Mock data for menu items, following the `MenuItem` class
-- [ ] Menu screen grouped by category, with photo, name and price in UZS
-- [ ] Dish details screen
+- [x] Mock data for menu items, following the `MenuItem` class
+- [x] Menu screen grouped by category, with photo, name and price in UZS
+- [x] Dish details screen
 
 ## Phase 3 — Book a table
 - [ ] Date/time/guest form, customer and table model, availability, and alternative slot suggestion.
