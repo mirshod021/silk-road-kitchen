@@ -15,12 +15,15 @@ and merged on its own.
 - [ ] Dish details screen
 
 ## Phase 3 — Book a table
-- [ ] TODO: use your wireframes and the sequence diagram
+- [ ] Date/time/guest form, customer and table model, availability, and alternative slot suggestion.
+- Preserve the selected table and slot for the pre-order flow.
 
 ## Phase 4 — Pre-order
-- [ ] TODO
+- [ ] Select dishes and quantities, show UZS total, enforce two-hour lead time.
+- [ ] Capture guest details, confirm the booking, create a simulated kitchen ticket, show confirmation.
 
 ## Phase 5 — My Bookings
-- [ ] TODO
+- [ ] Save bookings locally, list confirmations and cancelled bookings, support cancellation and release the table.
+- [ ] Validate complete flow and data persistence, then document launch and screenshots.
 
 Later (not planned yet): online payment, reviews, loyalty points.
