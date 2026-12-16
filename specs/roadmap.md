@@ -4,9 +4,9 @@ Phases are small: each one is a slice of the app that can be built, checked
 and merged on its own.
 
 ## Phase 1 — Home screen
-- [ ] Remove the example code of the Expo template (`npm run reset-project`)
-- [ ] Tab bar with Home, Menu and My Bookings
-- [ ] Home screen as in `docs/wireframes/`: restaurant name, photo, opening
+- [x] Remove the example code of the Expo template (`npm run reset-project`)
+- [x] Tab bar with Home, Menu and My Bookings
+- [x] Home screen as in `docs/wireframes/`: restaurant name, photo, opening
       hours, "Book a table" and "View menu" buttons
 
 ## Phase 2 — Menu
