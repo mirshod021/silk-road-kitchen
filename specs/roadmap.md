@@ -23,7 +23,7 @@ and merged on its own.
 - [x] Capture guest details, confirm the booking, create a simulated kitchen ticket, show confirmation.
 
 ## Phase 5 — My Bookings
-- [ ] Save bookings locally, list confirmations and cancelled bookings, support cancellation and release the table.
-- [ ] Validate complete flow and data persistence, then document launch and screenshots.
+- [x] Save bookings locally, list confirmations and cancelled bookings, support cancellation and release the table.
+- [x] Validate complete flow and data persistence, then document launch and screenshots.
 
 Later (not planned yet): online payment, reviews, loyalty points.
