@@ -63,3 +63,33 @@ export function suggestSlot(date:string,time:string,guests:number,reservations:O
  }
 }
 export function formatDate(date:string){const stamp=slotTime(date,'12:00');return Number.isFinite(stamp)?new Date(stamp+tzOffset).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):date;}
+
+export type Cart=Record<string,number>;
+export type KitchenTicket={status:'accepted';items:{name:string;quantity:number}[];start:string};
+export function orderItems(cart:Cart,menu:MenuItem[]):OrderItem[]{
+ return menu.filter(item=>Number.isInteger(cart[item.id])&&cart[item.id]>0).map(menuItem=>({menuItem,quantity:cart[menuItem.id],subtotal:menuItem.price*cart[menuItem.id]}));
+}
+export function orderTotal(items:OrderItem[]){return items.reduce((sum,item)=>sum+item.subtotal,0);}
+export function canPreOrder(slot:Slot,now=Date.now()){return slotTime(slot.date,slot.time)-now>=2*60*minute;}
+export function kitchenStart(slot:Slot,items:OrderItem[]){return new Date(slotTime(slot.date,slot.time)-Math.max(0,...items.map(item=>item.menuItem.prepTime))*minute).toISOString();}
+export function kitchenTicket(order:PreOrder):KitchenTicket{return {status:'accepted',items:order.items.map(i=>({name:i.menuItem.name,quantity:i.quantity})),start:order.kitchenStart};}
+export function tableIsAvailable(slot:Slot,reservations:Occupancy[],now=Date.now()){
+ if(validSlot(slot.date,slot.time,slot.guests,now))return false;
+ if(!tables.some(t=>t.number===slot.table.number&&t.seats>=slot.guests))return false;
+ const start=slotTime(slot.date,slot.time),end=start+reservationMinutes*minute;
+ return !reservations.some(b=>b.status!=='cancelled'&&b.table.number===slot.table.number&&start<slotTime(b.date,b.time)+reservationMinutes*minute&&slotTime(b.date,b.time)<end);
+}
+export function validateCustomer(customer:Customer){
+ if(customer.name.trim().length<2)return 'Enter your name.';
+ const phone=customer.phone.trim();
+ if(!/^\+?[\d\s()-]+$/.test(phone)||phone.replace(/\D/g,'').length<9||phone.replace(/\D/g,'').length>15)return 'Enter a valid phone number (9–15 digits).';
+ return null;
+}
+export function createBooking(slot:Slot,customer:Customer,items:OrderItem[],reservations:Occupancy[],id:string, now=Date.now()):{booking:Booking;error?:never}|{error:string;booking?:never}{
+ const invalid=validateCustomer(customer);if(invalid)return {error:invalid};
+ if(!tableIsAvailable(slot,reservations,now))return {error:'This table is no longer available. Choose another slot.'};
+ if(items.length&&!canPreOrder(slot,now))return {error:'Food must be ordered at least 2 hours before arrival. Choose a later slot or book without dishes.'};
+ const preOrder=items.length?{items,total:orderTotal(items),kitchenStart:kitchenStart(slot,items)}:undefined;
+ return {booking:{...slot,id,customer:{name:customer.name.trim(),phone:customer.phone.trim()},status:'confirmed',preOrder}};
+}
+export function displayKitchenTime(iso:string){return new Date(Date.parse(iso)+tzOffset).toISOString().slice(11,16);}

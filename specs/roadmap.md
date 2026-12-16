@@ -19,8 +19,8 @@ and merged on its own.
 - [x] Preserve the selected table and slot for the pre-order flow.
 
 ## Phase 4 — Pre-order
-- [ ] Select dishes and quantities, show UZS total, enforce two-hour lead time.
-- [ ] Capture guest details, confirm the booking, create a simulated kitchen ticket, show confirmation.
+- [x] Select dishes and quantities, show UZS total, enforce two-hour lead time.
+- [x] Capture guest details, confirm the booking, create a simulated kitchen ticket, show confirmation.
 
 ## Phase 5 — My Bookings
 - [ ] Save bookings locally, list confirmations and cancelled bookings, support cancellation and release the table.
