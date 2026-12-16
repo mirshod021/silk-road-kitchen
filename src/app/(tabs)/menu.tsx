@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { Text, View, Image, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Screen, Money } from '../../components/ui';
+import { Screen, Money, Button } from '../../components/ui';
 import { menu, type Category } from '../../lib/menu';
 import { photos } from '../../lib/menu-photos';
+import {useStore} from '../../lib/store';
 import { colors } from '../../lib/theme';
 type Filter='All'|Category;
 const filters:Filter[]=['All','Mains','Salads','Drinks'];
 export default function MenuScreen() {
- const router=useRouter(); const [filter,setFilter]=useState<Filter>('All');
+ const router=useRouter(); const {selected,cart}=useStore(); const [filter,setFilter]=useState<Filter>('All');
  const shown=menu.filter(item=>filter==='All'||item.category===filter);
  return <Screen title="Menu" subtitle="Browse traditional Uzbek dishes and drinks.">
   <View style={s.filters}>{filters.map(f=><Pressable key={f} accessibilityRole="button" accessibilityLabel={f} accessibilityState={{selected:f===filter}} onPress={()=>setFilter(f)} style={[s.chip,f===filter&&s.selected]}><Text style={[s.chipText,f===filter&&{color:colors.white}]}>{f}</Text></Pressable>)}</View>
+  {selected&&<Button secondary label={'View pre-order ('+Object.values(cart).reduce((a,b)=>a+b,0)+')'} onPress={()=>router.dismissTo('/pre-order')}/>}
   {shown.map(item=><Pressable accessibilityRole="button" accessibilityLabel={'Open '+item.name} key={item.id} onPress={()=>router.push({pathname:'/dish/[id]',params:{id:item.id}})} style={s.item}>
    <Image source={photos[item.id]} style={s.photo} resizeMode="cover"/>
    <View style={s.text}><Text style={s.category}>{item.category} · {item.prepTime} min</Text><Text style={s.name}>{item.name}</Text><Money amount={item.price}/></View><Text style={s.arrow}>›</Text>
