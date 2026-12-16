@@ -8,9 +8,9 @@ export default function Confirmation(){
  const {id}=useLocalSearchParams<{id:string}>();const router=useRouter();
  const {bookings}=useStore();const booking=bookings.find(b=>b.id===id);
  if(!booking)return <Screen title="Booking not found"><Button label="View my bookings" onPress={()=>router.replace('/bookings')}/></Screen>;
- const ticket=booking.preOrder?kitchenTicket(booking.preOrder):undefined;
+ const ticket=booking.status==='confirmed'&&booking.preOrder?kitchenTicket(booking.preOrder):undefined;
  return <Screen>
-  <View style={s.hero}><View style={s.check}><Text style={s.checkText}>✓</Text></View><Text style={s.title}>{booking.status==='cancelled'?'Booking cancelled':'Booking confirmed'}</Text><Text style={s.number}>{booking.id}</Text></View>
+  <View style={s.hero}><View style={s.check}><Text style={s.checkText}>{booking.status==='cancelled'?'×':'✓'}</Text></View><Text style={s.title}>{booking.status==='cancelled'?'Booking cancelled':'Booking confirmed'}</Text><Text style={s.number}>{booking.id}</Text></View>
   <Card>
    <Text style={s.heading}>{formatDate(booking.date)}</Text>
    <Text style={s.body}>{booking.time} · Table {booking.table.number} · {booking.guests} guests</Text>
