@@ -1,44 +1,36 @@
-# Run and submit — Silk Road Kitchen
-Lab 13 / U2110038
+# Silk Road Kitchen | Homework 13
 
-## Run
-1. Extract the ZIP; open the `silk-road-kitchen` directory in VS Code or a terminal.
-2. Install a current Node.js LTS version compatible with the Expo dependencies (Node 24 was used for validation).
-3. In the terminal:
+This Expo prototype stores reservations in the current browser or on the current device. The restaurant, kitchen acknowledgement and table inventory are simulated. Use sample contact details.
 
-```bash
-npm ci
-npx expo start
+## Start on Windows
+
+Extract the entire archive to a new folder. Open the directory containing `package.json`. Install Node.js with npm if needed. The project was tested with Node.js 24.
+
+Double-click `START-WEB.cmd`. It installs the locked dependencies on the first run. Keep the window open while using the app. Press Ctrl+C to stop the server.
+
+For PowerShell in the same directory, run the following commands instead.
+
+```powershell
+npm.cmd ci
+npx.cmd expo start --web --localhost
 ```
 
-Press `w` for the web app. Alternatively, use a compatible Expo Go version on a phone with the same network; Android/iOS device execution was not tested here.
+Use `npm ci` and `npx expo start --web --localhost` on macOS or Linux. For a phone, run `npx expo start` (on Windows, `npx.cmd expo start`) and use a compatible Expo Go client on the same network.
 
-## Demo
-- Home → Book a table. The form defaults to the next Friday, 19:00, four guests.
-- Check availability → Table 4 (on a fresh history) → Continue to pre-order.
-- Add more dishes → Plov x1; add Achichuk salad x2. Total: 75,000 UZS.
-- Enter a sample name and phone, then confirm. The kitchen start is 18:00; ticket is a simulation.
-- My Bookings → reload: data persists; cancel the booking, reload, and see Cancelled.
-- On that same upcoming Friday, 12:00 is deliberately fully booked in the sample data. The app suggests 13:30.
+## Try the lab scenario
 
-## Tests
-```bash
-npm test
-npm run typecheck
-npx expo export --platform web
-```
+1. On Home, choose **Book a table**. Keep a future Friday at 19:00 for four guests. Press **Check availability**. With a fresh history the smallest free match is Table 4.
+2. Choose **Continue to pre-order**. Press **Add more dishes**, open **Plov**, keep 1 and choose **Add to pre-order**.
+3. Repeat for **Achichuk salad**, increasing the quantity to 2. The total is 45,000 + 2 × 15,000 = **75,000 UZS**.
+4. Enter a sample name and phone number. Choose **Confirm booking**. The example kitchen start is 18:00 because the longest dish takes 60 minutes. Food requires confirmation by 17:00 for the 19:00 slot.
+5. Open **View my bookings** and refresh. Check the saved order. Cancel it, confirm the cancellation, refresh again and check the released table.
+6. For the alternative path, try the default Friday at 12:00 while that time is still in the future. The mock lunch sitting ends at 13:30. Choose **Use 13:30 instead** to check the suggestion.
 
-The six domain tests and the browser full-flow validation passed. Android and iOS bundle exports also succeeded (no physical device test). The tests use a fixed reference date; the app uses the upcoming Friday dynamically.
+For the full set of checks see [the validation record](docs/validation.md).
 
-## Before submission
-The original coursework requires drawings made on paper or a whiteboard. The temporary `docs/design-reference.pdf` is a copying guide, **not** a student's completed hand-drawn work. Add your own photographed drawings:
-- `docs/wireframes/`: Home (optional example), Menu, Dish details, Book a table, Pre-order, Booking confirmed, and My Bookings; include the labelled user flow.
-- `docs/uml/class-diagram.png`
-- `docs/uml/sequence-diagram.png`
+## Add the paper designs and publish
 
-Screenshots in `docs/screenshots/` show the running web prototype. The confirmation screenshot contains sample customer data.
-
-Create an empty GitHub repository (without adding a README or license). In the project folder, verify the drawings are added, then commit and push. The ZIP already contains the local Git history on `main`.
+Follow [the drawing checklist](docs/README.md). The guide is a digital reference. Add the photos of drawings made by hand before submitting. Git history is included in this archive. Open a terminal in the extracted project and use your own Git identity. Create an empty GitHub repository without a generated README, then replace the example remote URL with its actual URL.
 
 ```bash
 git status
@@ -48,4 +40,4 @@ git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
 git push -u origin main
 ```
 
-Replace YOUR_USERNAME and YOUR_REPOSITORY with your real GitHub repository details. If a remote already exists, inspect it with `git remote -v` before changing it. On eClass, submit the GitHub repository URL and an actual app screenshot, as required by the lab.
+Verify the files on GitHub and make sure the instructor can access them. Submit the repository link and [a screenshot of the running app](docs/screenshots/07-booking-confirmed.png) on eClass.
