@@ -10,6 +10,7 @@ export type Booking = Slot & {
   customer: Customer;
   status: BookingStatus;
   preOrder?: PreOrder;
+  ticket?: KitchenTicket;
 };
 export type Occupancy = Pick<Booking, 'date' | 'time' | 'table' | 'status'>;
 export const tables: Table[] = [
@@ -167,6 +168,21 @@ export function validateCustomer(customer: Customer) {
     return 'Enter a valid phone number (9–15 digits).';
   return null;
 }
+export function createPreOrder(slot: Slot, items: OrderItem[]): PreOrder | undefined {
+  if (items.length === 0) return undefined;
+  return { items, total: orderTotal(items), kitchenStart: kitchenStart(slot, items) };
+}
+
+// Local kitchen adapter: record what was accepted at the time of confirmation.
+export function confirmBooking(request: Booking): Booking {
+  if (request.status !== 'requested') return request;
+  return {
+    ...request,
+    status: 'confirmed',
+    ticket: request.preOrder ? kitchenTicket(request.preOrder) : undefined,
+  };
+}
+
 export function createBooking(
   slot: Slot,
   customer: Customer,
@@ -184,18 +200,25 @@ export function createBooking(
       error:
         'Food must be ordered at least 2 hours before arrival. Choose a later slot or book without dishes.',
     };
-  const preOrder = items.length
-    ? { items, total: orderTotal(items), kitchenStart: kitchenStart(slot, items) }
-    : undefined;
-  return {
-    booking: {
-      ...slot,
-      id,
-      customer: { name: customer.name.trim(), phone: customer.phone.trim() },
-      status: 'confirmed',
-      preOrder,
-    },
+  if (
+    items.some(
+      (i) =>
+        !Number.isSafeInteger(i.quantity) ||
+        i.quantity < 1 ||
+        i.quantity > 99 ||
+        i.subtotal !== i.quantity * i.menuItem.price,
+    )
+  ) {
+    return { error: 'Check the dish quantities and prices.' };
+  }
+  const request: Booking = {
+    ...slot,
+    id,
+    customer: { name: customer.name.trim(), phone: customer.phone.trim() },
+    status: 'requested',
+    preOrder: createPreOrder(slot, items),
   };
+  return { booking: confirmBooking(request) };
 }
 export function displayKitchenTime(iso: string) {
   return new Date(Date.parse(iso) + tzOffset).toISOString().slice(11, 16);

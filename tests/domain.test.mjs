@@ -106,3 +106,41 @@ test('if the last sitting is full, offer the next opening and recheck it', () =>
   assert.deepEqual(suggestion, { date: '2026-12-19', time: '11:00' });
   assert.equal(findFreeTable(suggestion.date, suggestion.time, 4, full, now)?.number, 4);
 });
+
+import { confirmBooking, validateCustomer } from '../src/lib/domain.ts';
+test('a request becomes confirmed with a stored ticket, with no second dispatch on repeat', () => {
+  const result = createBooking(selected, customer, items, [], 'SRK-25', now).booking;
+  assert.equal(result.status, 'confirmed');
+  assert.equal(displayKitchenTime(result.ticket.start), '18:00');
+  assert.deepEqual(result.ticket.items, [
+    { name: 'Plov', quantity: 1 },
+    { name: 'Achichuk salad', quantity: 2 },
+  ]);
+  assert.equal(confirmBooking(result), result);
+  assert.equal(createBooking(selected, customer, [], [], 'SRK-26', now).booking.ticket, undefined);
+});
+test('exactly 120 minutes is allowed, but one millisecond later only a table is available', () => {
+  const edge = slotTime(friday, '17:00');
+  assert.equal(
+    createBooking(selected, customer, items, [], 'SRK-A', edge).booking.preOrder.total,
+    75000,
+  );
+  assert.ok(createBooking(selected, customer, items, [], 'SRK-B', edge + 1).error);
+  assert.equal(
+    createBooking(selected, customer, [], [], 'SRK-C', edge + 1).booking.status,
+    'confirmed',
+  );
+});
+test('a phone needs 9 to 15 digits and a valid name', () => {
+  assert.equal(validateCustomer(customer), null);
+  for (const phone of ['12345678', '1234567891234567', '+998 90 X23 4567', ''])
+    assert.ok(validateCustomer({ ...customer, phone }));
+  assert.ok(validateCustomer({ ...customer, name: '  ' }));
+});
+test('incorrect subtotals and non-positive or fractional quantities cannot reach the kitchen', () => {
+  for (const change of [{ quantity: 0 }, { quantity: 0.5 }, { quantity: -1 }, { subtotal: 1 }]) {
+    assert.ok(
+      createBooking(selected, customer, [{ ...items[0], ...change }], [], 'SRK-ITEM', now).error,
+    );
+  }
+});
