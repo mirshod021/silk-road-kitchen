@@ -28,16 +28,15 @@ Use `npm ci` and `npx expo start --web --localhost` on macOS or Linux. For a pho
 
 For the full set of checks see [the validation record](docs/validation.md).
 
-## Add the paper designs and publish
+## Publish the project
 
-Follow [the drawing checklist](docs/README.md). The guide is a digital reference. Add the photos of drawings made by hand before submitting. Git history is included in this archive. Open a terminal in the extracted project and use your own Git identity. Create an empty GitHub repository without a generated README, then replace the example remote URL with its actual URL.
+The [scanned paper designs](docs/README.md) and the Git history are included. Extract the archive into a new folder and open the directory containing `package.json` and the hidden `.git` folder. Run `git status` and verify you are on `main`. If you update a paper drawing, replace its PNG, commit that change and check the result before publishing.
+
+Create an empty GitHub repository. Leave README, license and .gitignore initialization off. Replace the example URL with the HTTPS URL of your empty repository.
 
 ```bash
-git status
-git add docs/wireframes docs/uml
-git commit -m "Add hand-drawn wireframes, user flow and UML diagrams"
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+git remote add origin https://github.com/YOUR_USERNAME/silk-road-kitchen.git
 git push -u origin main
 ```
 
-Verify the files on GitHub and make sure the instructor can access them. Submit the repository link and [a screenshot of the running app](docs/screenshots/07-booking-confirmed.png) on eClass.
+Open the repository on GitHub. Check that the instructor can read it and that the drawings are visible under `docs/wireframes/` and `docs/uml/`. Submit the repository link and [one screenshot of the running app](docs/screenshots/07-booking-confirmed.png) on eClass.

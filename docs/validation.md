@@ -30,4 +30,8 @@ npx expo export --platform android --platform ios --output-dir dist/native
 
 No physical handset or Windows desktop was available for runtime checks. The two native bundles were exported, and the Windows launcher is a convenience wrapper for the commands in RUN.md. Browser storage is local to the origin. A booking in one browser does not reserve a real table or synchronize with another device.
 
-The project began with a digital guide while the student's own drawings were unavailable. The initial commit does not contain paper photos. The starter's design-first sequence cannot be retroactively established by adding them later. The Git history retains the original five implementation phases and the later corrections.
+## Review of the paper designs
+
+The [seven wireframes, user flow and two UML diagrams](README.md) were added after the five implementation phases. The initial commit contains the digital reference. The phase results describe the state at each merge.
+
+The latest Chromium run checked the Friday reservation, the unavailable-table branch, adding one plov and two salads, confirmation, persistence and cancellation. The [design index](README.md#reading-the-booking-example) records the difference between the paper salad count and the working example. The sequence message table expands abbreviated labels without changing the original scans.
