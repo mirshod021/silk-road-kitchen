@@ -144,3 +144,34 @@ test('incorrect subtotals and non-positive or fractional quantities cannot reach
     );
   }
 });
+
+import { canCancel, cancelBooking, readBookings } from '../src/lib/domain.ts';
+test('cancelling a future booking cancels its ticket, keeps history and frees the table', () => {
+  const active = createBooking(selected, customer, items, [], 'SRK-BOOKED', now).booking;
+  const saved = readBookings(JSON.stringify([active]))[0];
+  assert.equal(canCancel(saved, now), true);
+  assert.equal(tableIsAvailable(selected, [saved], now), false);
+  const cancelled = cancelBooking(saved, now);
+  const restored = readBookings(JSON.stringify([cancelled]))[0];
+  assert.equal(restored.status, 'cancelled');
+  assert.equal(restored.ticket.status, 'cancelled');
+  assert.equal(restored.preOrder.total, 75000);
+  assert.equal(canCancel(restored, now), false);
+  assert.equal(tableIsAvailable(selected, [restored], now), true);
+  assert.equal(cancelBooking(restored, now), restored);
+  assert.equal(confirmBooking(restored), restored);
+});
+test('cancellation is unavailable from the start of the reservation', () => {
+  const b = createBooking(selected, customer, [], [], 'SRK-ELAPSED', now).booking;
+  const start = slotTime(friday, '19:00');
+  assert.equal(canCancel(b, start - 1), true);
+  assert.equal(canCancel(b, start), false);
+  assert.equal(cancelBooking(b, start + 1), b);
+});
+test('older bookings get their ticket back, damaged history is never silently discarded', () => {
+  const old = createBooking(selected, customer, items, [], 'SRK-LEGACY', now).booking;
+  delete old.ticket;
+  assert.deepEqual(readBookings(null), []);
+  assert.equal(readBookings(JSON.stringify([old]))[0].ticket.items[1].quantity, 2);
+  for (const raw of ['not JSON', '{}', '[null]', '[{}]']) assert.throws(() => readBookings(raw));
+});

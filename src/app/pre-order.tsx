@@ -18,7 +18,8 @@ import {
 import { colors } from '../lib/theme';
 export default function PreOrderScreen() {
   const router = useRouter();
-  const { selected, setSelected, bookings, setBookings, cart, setQuantity, clearCart } = useStore();
+  const { selected, setSelected, bookings, saveBookings, cart, setQuantity, clearCart } =
+    useStore();
   const [name, setName] = useState(''),
     [phone, setPhone] = useState(''),
     [error, setError] = useState('');
@@ -37,7 +38,7 @@ export default function PreOrderScreen() {
     );
   const items = orderItems(cart, menu);
   const allowed = canPreOrder(selected, now);
-  const confirm = (food: OrderItem[]) => {
+  const confirm = async (food: OrderItem[]) => {
     if (submitted.current) return;
     setNow(Date.now());
     setError('');
@@ -59,7 +60,11 @@ export default function PreOrderScreen() {
     }
     if (!result.booking) return;
     submitted.current = true;
-    setBookings((old) => [result.booking!, ...old]);
+    if (!(await saveBookings([result.booking, ...bookings]))) {
+      submitted.current = false;
+      setError('Could not save your booking. Check device storage and try again.');
+      return;
+    }
     clearCart();
     setSelected(null);
     router.replace({ pathname: '/confirmation/[id]', params: { id: result.booking.id } });
@@ -74,7 +79,7 @@ export default function PreOrderScreen() {
         selected.time +
         ' · ' +
         selected.guests +
-        ' guests · Table ' +
+        (selected.guests === 1 ? ' guest · Table ' : ' guests · Table ') +
         selected.table.number
       }
     >
