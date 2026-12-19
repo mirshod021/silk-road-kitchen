@@ -120,7 +120,7 @@ export function formatDate(date: string) {
 
 export type Cart = Record<string, number>;
 export type KitchenTicket = {
-  status: 'accepted';
+  status: 'accepted' | 'cancelled';
   items: { name: string; quantity: number }[];
   start: string;
 };
@@ -222,4 +222,55 @@ export function createBooking(
 }
 export function displayKitchenTime(iso: string) {
   return new Date(Date.parse(iso) + tzOffset).toISOString().slice(11, 16);
+}
+
+export function canCancel(booking: Booking, now = Date.now()) {
+  return booking.status === 'confirmed' && slotTime(booking.date, booking.time) > now;
+}
+
+export function cancelBooking(booking: Booking, now = Date.now()): Booking {
+  if (!canCancel(booking, now)) return booking;
+  return {
+    ...booking,
+    status: 'cancelled',
+    ticket: booking.ticket ? { ...booking.ticket, status: 'cancelled' } : undefined,
+  };
+}
+
+// Older saved reservations contain the order, but predate the stored kitchen ticket.
+export function readBookings(raw: string | null): Booking[] {
+  if (raw === null) return [];
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) throw new Error('Invalid booking list');
+  return parsed.map((b: Booking) => {
+    if (
+      !b?.id ||
+      !b.customer?.name ||
+      !b.customer.phone ||
+      !b.table?.number ||
+      !Number.isInteger(b.guests) ||
+      !Number.isFinite(slotTime(b.date, b.time)) ||
+      !['requested', 'confirmed', 'cancelled'].includes(b.status)
+    )
+      throw new Error('Invalid booking');
+    const order = b.preOrder;
+    if (!order) return b;
+    if (
+      !Array.isArray(order.items) ||
+      order.items.length === 0 ||
+      order.items.some(
+        (i) =>
+          !i?.menuItem?.id ||
+          !i.menuItem.name ||
+          !Number.isInteger(i.quantity) ||
+          i.quantity < 1 ||
+          i.subtotal !== i.menuItem.price * i.quantity,
+      ) ||
+      orderTotal(order.items) !== order.total ||
+      !Number.isFinite(Date.parse(order.kitchenStart))
+    )
+      throw new Error('Invalid pre-order');
+    if (b.status === 'confirmed' && !b.ticket) return { ...b, ticket: kitchenTicket(order) };
+    return b;
+  });
 }
